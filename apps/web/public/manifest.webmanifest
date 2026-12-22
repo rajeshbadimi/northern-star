@@ -1,0 +1,16 @@
+{
+  "name": "Northern Star — Men's Wear",
+  "short_name": "Northern Star",
+  "description": "Curated Men's Fashion, Ethnic Luxe, Outerwear & Footwear — Northern Star.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#faf9f7",
+  "theme_color": "#12151f",
+  "icons": [
+    {
+      "src": "/images/prod-overcoat.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}

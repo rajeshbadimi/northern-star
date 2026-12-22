@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "Northern Star Men's Wear",
+    "slug": "northern-star-menswear",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "backgroundColor": "#111521"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.northernstar.menswear"
+    },
+    "android": {
+      "package": "com.northernstar.menswear",
+      "adaptiveIcon": {
+        "backgroundColor": "#111521"
+      }
+    },
+    "extra": {
+      "apiUrl": "https://northernstar.in"
+    }
+  }
+}

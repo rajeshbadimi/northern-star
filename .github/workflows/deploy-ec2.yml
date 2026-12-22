@@ -1,0 +1,38 @@
+name: Build & Deploy Northern Star to AWS EC2
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build Commerce API
+        working-directory: apps/api
+        run: npm install && npm run build
+      - name: Build Next.js Web Storefront
+        working-directory: apps/web
+        run: npm install && npm run typecheck && npm run build
+
+  deploy-ec2:
+    needs: verify
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' && vars.ENABLE_EC2_DEPLOY == 'true'
+    steps:
+      - name: Deploy over SSH to AWS EC2
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            cd ~/northern-star
+            git pull origin main
+            chmod +x scripts/ec2-deploy.sh
+            ./scripts/ec2-deploy.sh
