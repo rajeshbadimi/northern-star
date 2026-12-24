@@ -6,33 +6,67 @@ on:
   workflow_dispatch:
 
 jobs:
-  verify:
+  build-and-verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+
       - name: Build Commerce API
         working-directory: apps/api
-        run: npm install && npm run build
-      - name: Build Next.js Web Storefront
+        run: npm ci && npm run typecheck && npm run build
+
+      - name: Build Next.js Men's Wear Storefront
         working-directory: apps/web
-        run: npm install && npm run typecheck && npm run build
+        run: npm ci && npm run typecheck && npm run build
+
+      - name: Package slim standalone release
+        run: |
+          mkdir -p /tmp/ns-release/api /tmp/ns-release/web/.next
+          cp -r apps/api/dist /tmp/ns-release/api/
+          cp apps/api/package.json /tmp/ns-release/api/
+          cp -r apps/api/node_modules /tmp/ns-release/api/
+          cp -r apps/web/.next/standalone/. /tmp/ns-release/web/
+          cp -r apps/web/public /tmp/ns-release/web/
+          cp -r apps/web/.next/static /tmp/ns-release/web/.next/
+          tar -czf ns-release.tar.gz -C /tmp/ns-release .
+
+      - name: Upload release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: northern-star-release
+          path: ns-release.tar.gz
+          retention-days: 7
 
   deploy-ec2:
-    needs: verify
+    needs: build-and-verify
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main' && vars.ENABLE_EC2_DEPLOY == 'true'
     steps:
-      - name: Deploy over SSH to AWS EC2
-        uses: appleboy/ssh-action@v1.2.0
+      - name: Download release artifact
+        uses: actions/download-artifact@v4
         with:
-          host: ${{ secrets.EC2_HOST }}
-          username: ${{ secrets.EC2_USER }}
-          key: ${{ secrets.EC2_SSH_KEY }}
-          script: |
-            cd ~/northern-star
-            git pull origin main
-            chmod +x scripts/ec2-deploy.sh
-            ./scripts/ec2-deploy.sh
+          name: northern-star-release
+
+      - name: Configure SSH key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/ec2.pem
+          chmod 600 ~/.ssh/ec2.pem
+          ssh-keyscan -H "${{ secrets.EC2_HOST }}" >> ~/.ssh/known_hosts
+
+      - name: Upload & restart Northern Star on AWS EC2
+        run: |
+          scp -i ~/.ssh/ec2.pem ns-release.tar.gz "${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}:/tmp/ns-release.tar.gz"
+          ssh -i ~/.ssh/ec2.pem "${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}" '
+            set -e
+            rm -rf /opt/northern-star/api /opt/northern-star/web
+            tar -xzf /tmp/ns-release.tar.gz -C /opt/northern-star
+            rm -f /tmp/ns-release.tar.gz
+            sudo systemctl restart northern-star-api northern-star-web nginx
+            sleep 3
+            curl -fsS http://127.0.0.1/api/health
+          '
