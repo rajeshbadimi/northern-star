@@ -2,9 +2,11 @@ import bcrypt from 'bcryptjs';
 import cors from 'cors';
 import crypto from 'crypto';
 import express, { NextFunction, Request, Response } from 'express';
+import fs from 'fs';
 import helmet from 'helmet';
 import jwt from 'jsonwebtoken';
 import morgan from 'morgan';
+import path from 'path';
 import { z } from 'zod';
 import { HERO_BANNERS, STUDIO_LOOKBOOKS } from './seedData';
 import { CommerceStore } from './store';
@@ -12,14 +14,22 @@ import { MensCategory, Order, OrderItem, OrderStatus, Product } from './types';
 
 const PORT = Number(process.env.PORT || 4000);
 const JWT_SECRET = process.env.JWT_SECRET || 'northern-star-dev-jwt-secret-change-in-prod';
+const UPLOADS_DIR = process.env.UPLOADS_DIR || path.resolve(__dirname, '../uploads');
+const RAZORPAY_KEY_ID = process.env.RAZORPAY_KEY_ID || '';
+const RAZORPAY_KEY_SECRET = process.env.RAZORPAY_KEY_SECRET || '';
+
+if (!fs.existsSync(UPLOADS_DIR)) {
+  fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+}
 
 const app = express();
 const store = new CommerceStore();
 
 app.use(helmet({ crossOriginResourcePolicy: false }));
 app.use(cors({ origin: true, credentials: true }));
-app.use(express.json({ limit: '2mb' }));
+app.use(express.json({ limit: '10mb' }));
 app.use(morgan('tiny'));
+app.use('/uploads', express.static(UPLOADS_DIR, { maxAge: '7d' }));
 
 interface JwtPayload {
   userId: string;
@@ -611,6 +621,156 @@ app.patch('/api/admin/orders/:id/status', requireAdmin, async (req, res) => {
     return;
   }
   res.json({ order });
+});
+
+// =========================================================================
+// ADMIN PHOTO UPLOAD & PASSWORD SECURITY
+// =========================================================================
+const ALLOWED_MIME_EXT: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/jpg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+};
+
+app.post('/api/admin/upload', requireAdmin, (req, res) => {
+  const { dataUrl, filename } = req.body as { dataUrl?: string; filename?: string };
+  if (!dataUrl || typeof dataUrl !== 'string') {
+    res.status(400).json({ error: 'Missing image dataUrl' });
+    return;
+  }
+  const match = dataUrl.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
+  if (!match) {
+    res.status(400).json({ error: 'Invalid base64 image data URL' });
+    return;
+  }
+  const mime = match[1].toLowerCase();
+  const ext = ALLOWED_MIME_EXT[mime];
+  if (!ext) {
+    res.status(400).json({ error: 'Unsupported image format. Use JPG, PNG, or WEBP.' });
+    return;
+  }
+  const buf = Buffer.from(match[2], 'base64');
+  if (buf.length > 6 * 1024 * 1024) {
+    res.status(413).json({ error: 'Image exceeds 6MB limit' });
+    return;
+  }
+  const safeBase = String(filename || 'menswear')
+    .replace(/\.[^.]+$/, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .slice(0, 32);
+  const outName = `ns-${safeBase || 'item'}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
+  fs.writeFileSync(path.join(UPLOADS_DIR, outName), buf);
+  res.status(201).json({ url: `/uploads/${outName}`, bytes: buf.length });
+});
+
+app.post('/api/admin/change-password', requireAdmin, async (req: AuthedRequest, res) => {
+  const { currentPassword, newPassword } = req.body as {
+    currentPassword?: string;
+    newPassword?: string;
+  };
+  if (!currentPassword || !newPassword || newPassword.length < 8) {
+    res.status(400).json({ error: 'New password must be at least 8 characters' });
+    return;
+  }
+  const user = await store.findUserById(req.user!.userId);
+  if (!user || !bcrypt.compareSync(currentPassword, user.passwordHash)) {
+    res.status(401).json({ error: 'Current password is incorrect' });
+    return;
+  }
+  await store.updateUserPassword(user.id, bcrypt.hashSync(newPassword, 10));
+  res.json({ updated: true, message: 'Admin password updated successfully' });
+});
+
+// =========================================================================
+// RAZORPAY UPI / CARD PAYMENT GATEWAY
+// =========================================================================
+app.get('/api/payments/config', (_req, res) => {
+  const live = Boolean(RAZORPAY_KEY_ID && RAZORPAY_KEY_SECRET);
+  res.json({
+    razorpayEnabled: live,
+    razorpayKeyId: live ? RAZORPAY_KEY_ID : null,
+    mode: live ? 'live_or_test_keys' : 'simulated_test',
+  });
+});
+
+app.post('/api/payments/razorpay/order', async (req, res) => {
+  const amountInRupees = Number((req.body as { amount?: number }).amount || 0);
+  if (!Number.isFinite(amountInRupees) || amountInRupees <= 0) {
+    res.status(400).json({ error: 'Invalid payment amount' });
+    return;
+  }
+  const amountPaise = Math.round(amountInRupees * 100);
+  const receipt = `ns_rcpt_${Date.now()}`;
+
+  if (RAZORPAY_KEY_ID && RAZORPAY_KEY_SECRET) {
+    try {
+      const auth = Buffer.from(`${RAZORPAY_KEY_ID}:${RAZORPAY_KEY_SECRET}`).toString('base64');
+      const rzpRes = await fetch('https://api.razorpay.com/v1/orders', {
+        method: 'POST',
+        headers: {
+          Authorization: `Basic ${auth}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          amount: amountPaise,
+          currency: 'INR',
+          receipt,
+        }),
+      });
+      const data = (await rzpRes.json()) as { id?: string; error?: { description?: string } };
+      if (!rzpRes.ok || !data.id) {
+        res.status(502).json({ error: data.error?.description || 'Razorpay order creation failed' });
+        return;
+      }
+      res.json({
+        mode: 'razorpay',
+        keyId: RAZORPAY_KEY_ID,
+        orderId: data.id,
+        amount: amountPaise,
+        currency: 'INR',
+      });
+      return;
+    } catch (err) {
+      res.status(502).json({ error: `Razorpay API unreachable: ${(err as Error).message}` });
+      return;
+    }
+  }
+
+  // Built-in test simulation when RAZORPAY_KEY_ID/SECRET are not set yet
+  res.json({
+    mode: 'simulated',
+    keyId: 'rzp_test_northernstar',
+    orderId: `order_ns_sim_${crypto.randomUUID().slice(0, 10)}`,
+    amount: amountPaise,
+    currency: 'INR',
+  });
+});
+
+app.post('/api/payments/razorpay/verify', (req, res) => {
+  const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body as {
+    razorpay_order_id?: string;
+    razorpay_payment_id?: string;
+    razorpay_signature?: string;
+  };
+  if (!razorpay_order_id || !razorpay_payment_id) {
+    res.status(400).json({ verified: false, error: 'Missing Razorpay payment fields' });
+    return;
+  }
+  if (!RAZORPAY_KEY_SECRET) {
+    res.json({ verified: true, mode: 'simulated' });
+    return;
+  }
+  const expected = crypto
+    .createHmac('sha256', RAZORPAY_KEY_SECRET)
+    .update(`${razorpay_order_id}|${razorpay_payment_id}`)
+    .digest('hex');
+  if (expected !== razorpay_signature) {
+    res.status(400).json({ verified: false, error: 'Invalid Razorpay signature' });
+    return;
+  }
+  res.json({ verified: true, mode: 'razorpay' });
 });
 
 // Boot

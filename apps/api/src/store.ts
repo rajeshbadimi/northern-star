@@ -271,6 +271,24 @@ export class CommerceStore {
     return user;
   }
 
+  async updateUserPassword(id: string, passwordHash: string): Promise<boolean> {
+    const user = await this.findUserById(id);
+    if (!user) return false;
+    user.passwordHash = passwordHash;
+    if (this.pool) {
+      await this.pool.query('UPDATE ns_users SET data = $1 WHERE id = $2', [
+        JSON.stringify(user),
+        id,
+      ]);
+      return true;
+    }
+    const idx = this.mem.users.findIndex((u) => u.id === id);
+    if (idx < 0) return false;
+    this.mem.users[idx] = user;
+    this.saveLocalDb();
+    return true;
+  }
+
   // ---- ORDERS ----
   async createOrder(order: Order): Promise<Order> {
     if (this.pool) {

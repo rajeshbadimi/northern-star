@@ -7,6 +7,24 @@ import { api, formatINR } from '@/lib/api';
 import { Order } from '@/lib/types';
 import { useStore } from '@/context/StoreContext';
 
+declare global {
+  interface Window {
+    Razorpay?: new (options: Record<string, unknown>) => { open: () => void };
+  }
+}
+
+function loadRazorpaySdk(): Promise<boolean> {
+  return new Promise((resolve) => {
+    if (typeof window === 'undefined') return resolve(false);
+    if (window.Razorpay) return resolve(true);
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+}
+
 export default function CheckoutPage() {
   const { bag, user, couponCode, couponDiscount, bagSubtotal, bagTotalMrp, clearBag, showToast } =
     useStore();
@@ -18,10 +36,18 @@ export default function CheckoutPage() {
   const [city, setCity] = useState('Bengaluru');
   const [stateName, setStateName] = useState('Karnataka');
   const [pincode, setPincode] = useState('560102');
-  const [paymentMethod, setPaymentMethod] = useState<'UPI' | 'RAZORPAY_TEST' | 'CARD' | 'COD'>('UPI');
+  const [paymentMethod, setPaymentMethod] = useState<'UPI' | 'RAZORPAY_TEST' | 'CARD' | 'COD'>('RAZORPAY_TEST');
+  const [razorpayLive, setRazorpayLive] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [placedOrder, setPlacedOrder] = useState<Order | null>(null);
+
+  useEffect(() => {
+    api
+      .getPaymentConfig()
+      .then((cfg) => setRazorpayLive(cfg.razorpayEnabled))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (user) {
@@ -34,28 +60,74 @@ export default function CheckoutPage() {
   const shippingFee = bagSubtotal >= 999 || bagSubtotal === 0 ? 0 : 99;
   const totalPayable = Math.max(0, bagSubtotal - couponDiscount + shippingFee);
 
+  const finalizeOrder = async () => {
+    const res = await api.createOrder({
+      customerName,
+      customerEmail,
+      customerPhone,
+      shippingAddress: { line1, city, state: stateName, pincode },
+      items: bag.map((i) => ({
+        productId: i.product.id,
+        size: i.size,
+        color: i.color,
+        qty: i.qty,
+      })),
+      couponCode: couponCode || undefined,
+      paymentMethod,
+    });
+    setPlacedOrder(res.order);
+    clearBag();
+    showToast(`Order ${res.order.orderNumber} confirmed!`);
+  };
+
   const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setSubmitting(true);
     try {
-      const res = await api.createOrder({
-        customerName,
-        customerEmail,
-        customerPhone,
-        shippingAddress: { line1, city, state: stateName, pincode },
-        items: bag.map((i) => ({
-          productId: i.product.id,
-          size: i.size,
-          color: i.color,
-          qty: i.qty,
-        })),
-        couponCode: couponCode || undefined,
-        paymentMethod,
-      });
-      setPlacedOrder(res.order);
-      clearBag();
-      showToast(`Order ${res.order.orderNumber} confirmed!`);
+      if (paymentMethod === 'RAZORPAY_TEST' || paymentMethod === 'UPI' || paymentMethod === 'CARD') {
+        const rzpOrder = await api.createRazorpayOrder(totalPayable);
+        if (rzpOrder.mode === 'razorpay') {
+          const loaded = await loadRazorpaySdk();
+          if (!loaded || !window.Razorpay) {
+            throw new Error('Could not load Razorpay Checkout SDK');
+          }
+          await new Promise<void>((resolve, reject) => {
+            const rzp = new window.Razorpay!({
+              key: rzpOrder.keyId,
+              amount: rzpOrder.amount,
+              currency: rzpOrder.currency,
+              name: 'Northern Star Men’s Wear',
+              description: 'Curated Men’s Fashion Order',
+              order_id: rzpOrder.orderId,
+              prefill: {
+                name: customerName,
+                email: customerEmail,
+                contact: customerPhone,
+              },
+              theme: { color: '#111521' },
+              handler: async (response: {
+                razorpay_order_id: string;
+                razorpay_payment_id: string;
+                razorpay_signature: string;
+              }) => {
+                try {
+                  const verified = await api.verifyRazorpayPayment(response);
+                  if (!verified.verified) throw new Error('Payment verification failed');
+                  resolve();
+                } catch (err) {
+                  reject(err);
+                }
+              },
+              modal: {
+                ondismiss: () => reject(new Error('Payment cancelled by user')),
+              },
+            });
+            rzp.open();
+          });
+        }
+      }
+      await finalizeOrder();
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -164,13 +236,18 @@ export default function CheckoutPage() {
 
           {/* Payment Method */}
           <div style={{ background: '#fff', border: '1px solid var(--ns-border)', borderRadius: 14, padding: 24 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 16 }}>
-              <CreditCard size={16} color="var(--ns-accent)" /> 2. Payment Method
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase' }}>
+                <CreditCard size={16} color="var(--ns-accent)" /> 2. Payment Method
+              </div>
+              <span style={{ fontSize: 11, fontWeight: 700, color: razorpayLive ? 'var(--ns-success)' : 'var(--ns-ink-muted)' }}>
+                {razorpayLive ? '● Razorpay Live Gateway' : '● Razorpay Ready (Test Mode)'}
+              </span>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {[
+                { id: 'RAZORPAY_TEST', label: razorpayLive ? 'Razorpay (UPI / Cards / NetBanking)' : 'Razorpay Express (UPI / Cards — Test Mode)' },
                 { id: 'UPI', label: 'UPI Instant Pay (GPay / PhonePe / Paytm)' },
-                { id: 'RAZORPAY_TEST', label: 'Razorpay Express (Test Mode)' },
                 { id: 'CARD', label: 'Credit / Debit Card' },
                 { id: 'COD', label: 'Cash / Pay on Delivery (COD)' },
               ].map((opt) => (
@@ -254,7 +331,7 @@ export default function CheckoutPage() {
             className="ns-btn ns-btn-primary"
             style={{ width: '100%', marginTop: 18, padding: '15px 20px' }}
           >
-            <Lock size={15} /> {submitting ? 'Confirming Order...' : `Confirm & Pay ${formatINR(totalPayable)}`}
+            <Lock size={15} /> {submitting ? 'Processing Payment...' : `Confirm & Pay ${formatINR(totalPayable)}`}
           </button>
         </div>
       </form>

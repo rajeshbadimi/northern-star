@@ -10,16 +10,22 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.northernstar.menswear"
+      "bundleIdentifier": "com.northernstar.menswear",
+      "infoPlist": {
+        "NSAppTransportSecurity": {
+          "NSAllowsArbitraryLoads": true
+        }
+      }
     },
     "android": {
       "package": "com.northernstar.menswear",
+      "usesCleartextTraffic": true,
       "adaptiveIcon": {
         "backgroundColor": "#111521"
       }
     },
     "extra": {
-      "apiUrl": "https://northernstar.in"
+      "apiUrl": "http://3.26.77.22"
     }
   }
 }

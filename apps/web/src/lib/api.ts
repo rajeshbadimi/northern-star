@@ -128,4 +128,35 @@ export const api = {
       method: 'PATCH',
       body: JSON.stringify({ status }),
     }),
+  adminUploadImage: (filename: string, dataUrl: string) =>
+    apiFetch<{ url: string; bytes: number }>('/api/admin/upload', {
+      method: 'POST',
+      body: JSON.stringify({ filename, dataUrl }),
+    }),
+  adminChangePassword: (currentPassword: string, newPassword: string) =>
+    apiFetch<{ updated: boolean; message: string }>('/api/admin/change-password', {
+      method: 'POST',
+      body: JSON.stringify({ currentPassword, newPassword }),
+    }),
+  getPaymentConfig: () =>
+    apiFetch<{ razorpayEnabled: boolean; razorpayKeyId: string | null; mode: string }>(
+      '/api/payments/config'
+    ),
+  createRazorpayOrder: (amount: number) =>
+    apiFetch<{ mode: string; keyId: string; orderId: string; amount: number; currency: string }>(
+      '/api/payments/razorpay/order',
+      {
+        method: 'POST',
+        body: JSON.stringify({ amount }),
+      }
+    ),
+  verifyRazorpayPayment: (payload: {
+    razorpay_order_id: string;
+    razorpay_payment_id: string;
+    razorpay_signature: string;
+  }) =>
+    apiFetch<{ verified: boolean }>('/api/payments/razorpay/verify', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
 };

@@ -14,7 +14,7 @@ import {
   View,
 } from 'react-native';
 
-const API_BASE = process.env.EXPO_PUBLIC_API_URL || 'http://10.0.2.2:4000';
+const API_BASE = process.env.EXPO_PUBLIC_API_URL || 'http://3.26.77.22';
 
 type Tab = 'home' | 'categories' | 'studio' | 'wishlist' | 'bag';
 

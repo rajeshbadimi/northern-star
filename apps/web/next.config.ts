@@ -12,6 +12,10 @@ const nextConfig: NextConfig = {
         source: '/api/:path*',
         destination: `${apiTarget}/api/:path*`,
       },
+      {
+        source: '/uploads/:path*',
+        destination: `${apiTarget}/uploads/:path*`,
+      },
     ];
   },
 };
