@@ -4,8 +4,11 @@
     "slug": "northern-star-menswear",
     "version": "1.0.0",
     "orientation": "portrait",
+    "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "splash": {
+      "image": "./assets/icon.png",
+      "resizeMode": "contain",
       "backgroundColor": "#111521"
     },
     "ios": {
@@ -21,6 +24,7 @@
       "package": "com.northernstar.menswear",
       "usesCleartextTraffic": true,
       "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#111521"
       }
     },
