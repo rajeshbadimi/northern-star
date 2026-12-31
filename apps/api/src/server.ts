@@ -100,7 +100,14 @@ app.get('/api/meta', async (_req, res) => {
 
   res.json({
     brand: 'Northern Star',
-    tagline: 'Exclusive Men’s Fashion & Lifestyle',
+    tagline: 'Exclusive Men’s Fashion & Lifestyle — Visakhapatnam',
+    storeContact: {
+      phones: ['+91 88968 88862', '+91 79815 24111'],
+      whatsapp: 'https://wa.me/918896888862',
+      instagram: 'https://instagram.com/northerntarh',
+      instagramHandle: '@northerntarh',
+      address: 'TSR Complex, Shop No. 47, Dwaraka Nagar, Visakhapatnam, Andhra Pradesh 530004',
+    },
     categories,
     brands,
     sizes,
@@ -307,7 +314,7 @@ app.get('/api/pincode/:code', (req, res) => {
     res.status(400).json({ serviceable: false, message: 'Enter a valid 6-digit Indian pincode.' });
     return;
   }
-  const metroPrefixes = ['11', '40', '56', '50', '60', '70', '12', '20', '41'];
+  const metroPrefixes = ['53', '11', '40', '56', '50', '60', '70', '12', '20', '41'];
   const isMetro = metroPrefixes.some((p) => code.startsWith(p));
   const etaDays = isMetro ? 2 : 4;
   const etaDate = new Date(Date.now() + etaDays * 86400000);

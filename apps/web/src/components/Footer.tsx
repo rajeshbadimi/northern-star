@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ShieldCheck, Truck, RefreshCw } from 'lucide-react';
+import { Instagram, MapPin, MessageCircle, Phone, RefreshCw, ShieldCheck, Truck } from 'lucide-react';
 
 export function Footer() {
   return (
@@ -10,10 +10,49 @@ export function Footer() {
             <div style={{ fontSize: 16, fontWeight: 800, letterSpacing: '0.2em', color: '#fff' }}>
               ★ NORTHERN STAR
             </div>
-            <p style={{ fontSize: 13, lineHeight: 1.7, color: 'rgba(230,226,216,0.75)', marginTop: 12 }}>
-              India’s dedicated Men’s Wear luxury &amp; contemporary fashion destination — curated
-              outerwear, European linen topwear, festive ethnic silhouettes, and handcrafted footwear.
+            <p style={{ fontSize: 13, lineHeight: 1.7, color: 'rgba(230,226,216,0.78)', marginTop: 12 }}>
+              Dedicated Men’s Wear fashion destination — curated outerwear, European linen topwear,
+              festive ethnic silhouettes, and handcrafted footwear from our flagship store in Visakhapatnam.
             </p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 14 }}>
+              <a
+                href="https://instagram.com/northerntarh"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  padding: '8px 13px',
+                  borderRadius: 8,
+                  background: 'rgba(255,255,255,0.1)',
+                  border: '1px solid rgba(245,201,122,0.35)',
+                  color: '#f5c97a',
+                  fontSize: 12,
+                  fontWeight: 700,
+                }}
+              >
+                <Instagram size={14} /> @northerntarh
+              </a>
+              <a
+                href="https://wa.me/918896888862?text=Hi%20Northern%20Star%2C%20I%20would%20like%20to%20enquire%20about%20Men%27s%20Wear."
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  padding: '8px 13px',
+                  borderRadius: 8,
+                  background: '#16a34a',
+                  color: '#fff',
+                  fontSize: 12,
+                  fontWeight: 700,
+                }}
+              >
+                <MessageCircle size={14} /> WhatsApp Us
+              </a>
+            </div>
           </div>
 
           <div>
@@ -29,13 +68,32 @@ export function Footer() {
           </div>
 
           <div>
-            <div className="ns-footer-title">Customer Care</div>
-            <ul className="ns-footer-list">
-              <li><Link href="/studio">Northern Star Studio</Link></li>
-              <li><Link href="/orders">Track Your Order</Link></li>
-              <li><Link href="/checkout">Bag &amp; Express Checkout</Link></li>
-              <li><Link href="/admin">Seller / Admin Portal</Link></li>
-            </ul>
+            <div className="ns-footer-title">Visit &amp; Contact Us</div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 11, fontSize: 13, color: 'rgba(230,226,216,0.84)' }}>
+              <div style={{ display: 'flex', gap: 9, alignItems: 'flex-start', lineHeight: 1.55 }}>
+                <MapPin size={16} color="#f5c97a" style={{ flexShrink: 0, marginTop: 2 }} />
+                <span>
+                  TSR Complex, Shop No. 47,<br />
+                  Dwaraka Nagar, Visakhapatnam,<br />
+                  Andhra Pradesh — 530004
+                </span>
+              </div>
+              <div style={{ display: 'flex', gap: 9, alignItems: 'flex-start' }}>
+                <Phone size={15} color="#f5c97a" style={{ flexShrink: 0, marginTop: 3 }} />
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+                  <a href="tel:+918896888862" style={{ color: '#fff', fontWeight: 700 }}>+91 88968 88862</a>
+                  <a href="tel:+917981524111" style={{ color: '#fff', fontWeight: 700 }}>+91 79815 24111</a>
+                </div>
+              </div>
+              <a
+                href="https://instagram.com/northerntarh"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ display: 'flex', gap: 9, alignItems: 'center', color: '#f5c97a', fontWeight: 700 }}
+              >
+                <Instagram size={15} /> instagram.com/northerntarh
+              </a>
+            </div>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14, fontSize: 13 }}>
@@ -46,11 +104,11 @@ export function Footer() {
             </div>
             <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
               <RefreshCw size={18} color="#f5c97a" style={{ flexShrink: 0 }} />
-              <span><strong>14-Day Easy Exchange</strong> &amp; doorstep size swap.</span>
+              <span><strong>14-Day Easy Exchange</strong> &amp; in-store exchange in Vizag.</span>
             </div>
             <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
               <Truck size={18} color="#f5c97a" style={{ flexShrink: 0 }} />
-              <span><strong>Express Pan-India Shipping</strong> with COD &amp; UPI.</span>
+              <span><strong>Express Delivery</strong> in Visakhapatnam &amp; Pan-India with COD &amp; UPI.</span>
             </div>
           </div>
         </div>
@@ -65,11 +123,11 @@ export function Footer() {
             justifyContent: 'space-between',
             gap: 12,
             fontSize: 12,
-            color: 'rgba(230,226,216,0.6)',
+            color: 'rgba(230,226,216,0.65)',
           }}
         >
-          <span>© 2026 Northern Star Men’s Fashion Pvt. Ltd. All rights reserved.</span>
-          <span>Hostname: northernstar.in • Web + Android / iOS App</span>
+          <span>© 2026 Northern Star Men’s Wear • Dwaraka Nagar, Visakhapatnam (530004)</span>
+          <span>Instagram: @northerntarh • Call/WhatsApp: +91 88968 88862 / +91 79815 24111</span>
         </div>
       </div>
     </footer>

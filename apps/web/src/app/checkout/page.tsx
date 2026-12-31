@@ -31,11 +31,11 @@ export default function CheckoutPage() {
 
   const [customerName, setCustomerName] = useState('');
   const [customerEmail, setCustomerEmail] = useState('');
-  const [customerPhone, setCustomerPhone] = useState('+91 98765 43210');
-  const [line1, setLine1] = useState('HSR Layout Sector 2, 27th Main Road');
-  const [city, setCity] = useState('Bengaluru');
-  const [stateName, setStateName] = useState('Karnataka');
-  const [pincode, setPincode] = useState('560102');
+  const [customerPhone, setCustomerPhone] = useState('+91 88968 88862');
+  const [line1, setLine1] = useState('TSR Complex, Shop No. 47, Dwaraka Nagar');
+  const [city, setCity] = useState('Visakhapatnam');
+  const [stateName, setStateName] = useState('Andhra Pradesh');
+  const [pincode, setPincode] = useState('530004');
   const [paymentMethod, setPaymentMethod] = useState<'UPI' | 'RAZORPAY_TEST' | 'CARD' | 'COD'>('RAZORPAY_TEST');
   const [razorpayLive, setRazorpayLive] = useState(false);
   const [submitting, setSubmitting] = useState(false);

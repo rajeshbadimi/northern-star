@@ -27,7 +27,7 @@ export function Navbar() {
   return (
     <>
       <div className="ns-ribbon">
-        <span className="ns-ribbon-highlight">★ NORTHERN STAR MEN’S WEAR</span>
+        <span className="ns-ribbon-highlight">★ NORTHERN STAR MEN’S WEAR • VISAKHAPATNAM</span>
         <span>Extra 20% OFF with code</span>
         <button
           type="button"
@@ -39,7 +39,25 @@ export function Navbar() {
         >
           STAR20
         </button>
-        <span>• Free Express Shipping above ₹999 • 14-Day Easy Exchange</span>
+        <span>
+          • Call:{' '}
+          <a href="tel:+918896888862" style={{ textDecoration: 'underline', fontWeight: 700 }}>
+            8896888862
+          </a>{' '}
+          /{' '}
+          <a href="tel:+917981524111" style={{ textDecoration: 'underline', fontWeight: 700 }}>
+            7981524111
+          </a>{' '}
+          • IG:{' '}
+          <a
+            href="https://instagram.com/northerntarh"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ color: '#f5c97a', fontWeight: 700, textDecoration: 'underline' }}
+          >
+            @northerntarh
+          </a>
+        </span>
       </div>
 
       <header className="ns-header">
@@ -50,7 +68,7 @@ export function Navbar() {
             </span>
             <div>
               <div className="ns-logo-title">NORTHERN STAR</div>
-              <div className="ns-logo-sub">Men’s Fashion • India</div>
+              <div className="ns-logo-sub">Men’s Fashion • Vizag</div>
             </div>
           </Link>
 

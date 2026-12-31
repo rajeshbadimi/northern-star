@@ -5,6 +5,7 @@ import { StoreProvider } from '@/context/StoreContext';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { Drawers } from '@/components/Drawers';
+import { FloatingSocialBar } from '@/components/FloatingSocialBar';
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -21,7 +22,7 @@ const playfair = Playfair_Display({
 export const metadata: Metadata = {
   title: 'Northern Star — Exclusive Men’s Fashion, Outerwear, Ethnic & Footwear',
   description:
-    'Shop curated Men’s Wear at Northern Star — tailored wool overcoats, suede bombers, silk Nehru jackets, European linen shirts, knit sneakers, and leather accessories.',
+    'Shop curated Men’s Wear at Northern Star (TSR Complex, Dwaraka Nagar, Visakhapatnam) — tailored wool overcoats, suede bombers, silk Nehru jackets, linen shirts, and footwear.',
   manifest: '/manifest.webmanifest',
 };
 
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main style={{ minHeight: '72vh' }}>{children}</main>
           <Footer />
           <Drawers />
+          <FloatingSocialBar />
         </StoreProvider>
       </body>
     </html>

@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   Alert,
   Image,
+  Linking,
   Modal,
   SafeAreaView,
   ScrollView,
@@ -111,12 +112,12 @@ export default function App() {
         body: JSON.stringify({
           customerName: 'Northern Star App Shopper',
           customerEmail: 'rajesh@northernstar.in',
-          customerPhone: '+91 98765 43210',
+          customerPhone: '+91 88968 88862',
           shippingAddress: {
-            line1: 'HSR Layout Sector 2',
-            city: 'Bengaluru',
-            state: 'Karnataka',
-            pincode: '560102',
+            line1: 'TSR Complex, Shop No. 47, Dwaraka Nagar',
+            city: 'Visakhapatnam',
+            state: 'Andhra Pradesh',
+            pincode: '530004',
           },
           items: bag.map((i) => ({
             productId: i.product.id,
@@ -151,7 +152,7 @@ export default function App() {
       <View style={styles.header}>
         <View>
           <Text style={styles.logoTitle}>★ NORTHERN STAR</Text>
-          <Text style={styles.logoSub}>MEN’S WEAR APP</Text>
+          <Text style={styles.logoSub}>MEN’S WEAR • VISAKHAPATNAM</Text>
         </View>
         <View style={styles.headerActions}>
           <TouchableOpacity onPress={() => setTab('wishlist')} style={styles.badgeBtn}>
@@ -192,7 +193,7 @@ export default function App() {
             <View style={styles.heroCard}>
               <Text style={styles.heroKicker}>WINTER LUXE ’26 • MEN’S EXCLUSIVE</Text>
               <Text style={styles.heroTitle}>Tailored Outerwear &amp; Festive Silk</Text>
-              <Text style={styles.heroSub}>Extra 20% OFF with code STAR20 • Free Express Shipping</Text>
+              <Text style={styles.heroSub}>Extra 20% OFF with code STAR20 • Dwaraka Nagar, Vizag</Text>
             </View>
 
             {loading ? (
@@ -260,8 +261,31 @@ export default function App() {
             <Text style={styles.sectionHeading}>Northern Star Men’s Studio</Text>
             <View style={styles.heroCard}>
               <Text style={styles.heroKicker}>CURATED LOOKBOOK</Text>
-              <Text style={styles.heroTitle}>The Winter Boardroom &amp; Jaipur Festive Edits</Text>
+              <Text style={styles.heroTitle}>The Winter Boardroom &amp; Festive Edits</Text>
               <Text style={styles.heroSub}>Tap any product on Home to pair outerwear, ethnic Nehru jackets, and Chelsea boots.</Text>
+            </View>
+            <View style={styles.summaryBox}>
+              <Text style={styles.brandText}>VISIT OUR VISAKHAPATNAM STORE</Text>
+              <Text style={styles.metaText}>
+                TSR Complex, Shop No. 47, Dwaraka Nagar, Visakhapatnam, Andhra Pradesh — 530004
+              </Text>
+              <Text style={[styles.metaText, { fontWeight: '700', color: '#111521' }]}>
+                Phone / WhatsApp: +91 88968 88862 / +91 79815 24111
+              </Text>
+              <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
+                <TouchableOpacity
+                  style={[styles.primaryBtn, { flex: 1, backgroundColor: '#16a34a', paddingVertical: 10 }]}
+                  onPress={() => Linking.openURL('https://wa.me/918896888862')}
+                >
+                  <Text style={styles.primaryBtnText}>WhatsApp</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.primaryBtn, { flex: 1, backgroundColor: '#111521', paddingVertical: 10 }]}
+                  onPress={() => Linking.openURL('https://instagram.com/northerntarh')}
+                >
+                  <Text style={styles.primaryBtnText}>@northerntarh</Text>
+                </TouchableOpacity>
+              </View>
             </View>
           </View>
         )}
